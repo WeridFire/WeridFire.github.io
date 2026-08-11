@@ -1,0 +1,293 @@
+---
+title: "Tennis Predictor"
+description: "A pipeline for training an XGBoost model on tennis match data, with feature engineering and preprocessing."
+publishDate: 2025-09-01
+tags: ["Python", "XGBoost", "Machine Learning"]
+repoUrl: "https://github.com/WeridFire"
+featured: false
+---
+
+# Predicting tennis matches with machine learning
+
+A few years ago I wondered whether it was possible to beat the intellectual laziness of "the higher-ranked player will win". The short answer is yes, but not by as much as you might hope. The long answer is this project.
+
+The idea was to build a system that, given two players and the tournament context, returns a win probability. Sounds simple. It isn't.
+
+---
+
+## The dataset: 57 years of ATP
+
+The data comes from [tennis_atp](https://github.com/JeffSackmann/tennis_atp), a public repository with the results of every ATP match from 1968 to 2024. Each row is a match: who won, who lost, tournament, surface, round, and — for more recent matches — detailed statistics such as aces, double faults, first-serve percentage, points won on second serve.
+
+That is roughly 175,000 matches across 57 CSV files. Loading it from scratch would take several seconds on every run, so I added a Parquet caching layer. The first time takes a while, after that it's basically free.
+
+Before doing anything else you clean: drop matches that ended in a retirement or walkover (they don't reflect the difference in level), drop impossible durations (under 20 minutes or over 6 hours), drop rankings above 2000, which usually indicate dirty data. About 95% of the matches survive.
+
+---
+
+## The data format: a non-trivial problem
+
+The original files have an asymmetric format: every row has `winner_*` and `loser_*` fields. That's a problem, because the model immediately learns that "whoever is in the winner column" wins — obvious, and useless.
+
+The fix is to turn every match into a symmetric record with `player_a` and `player_b`, where the suffix is assigned at random. Half the matches get "flipped": the loser becomes player_a, the winner player_b. The target becomes `1` if player_a wins, `0` otherwise.
+
+This makes the dataset antisymmetric by construction. The model can't learn anything from the order of the players — it has to understand the differences between them.
+
+---
+
+## The pipeline as a whole
+
+```mermaid
+flowchart TD
+    A["ATP CSV 1968-2024\n~175,000 matches"] --> B[Loading & Parquet caching]
+    B --> C[Data cleaning\nretirements, durations, anomalous rankings]
+    C --> D[Pairwise refactoring\n50% antisymmetry]
+    D --> E[Feature engineering]
+    
+    E --> E1[Global and per-surface ELO]
+    E --> E2[Serve statistics\nlast N matches]
+    E --> E3[Rolling win rate\n3, 5, 10, 20 matches]
+    E --> E4[Historical head-to-head]
+    E --> E5[Momentum and fatigue]
+    E --> E6[Tournament context\nsurface, round, prestige]
+    E --> E7[Interaction features]
+    
+    E1 & E2 & E3 & E4 & E5 & E6 & E7 --> F[Preprocessing\nencoding, scaling, selection]
+    
+    F --> G[Temporal cross-validation\n5-fold expanding window]
+    G --> H[Hyperparameter\ntuning with Optuna]
+    H --> I[Final XGBoost model\n+ probability calibration]
+    I --> J[Holdout evaluation\n2023-2024]
+```
+
+---
+
+## Why XGBoost and not Random Forest
+
+The project is called "random-forest" but it uses XGBoost. I switched during development and forgot to rename the folder.
+
+Random Forest and XGBoost both belong to the tree-ensemble family, but they work differently. Random Forest builds trees in parallel on bootstrap samples and averages them. XGBoost builds them sequentially, where each tree tries to correct the errors of the previous one (gradient boosting).
+
+For this problem XGBoost wins on several fronts:
+- **Explicit regularisation**: it exposes L1 and L2 as separate hyperparameters, which helps a lot when you have 50 features with non-trivial correlations
+- **Missing-value handling**: it automatically learns the optimal direction for missing data instead of requiring separate imputation
+- **Implicit interactions**: boosting builds feature combinations at a finer granularity
+- **Speed**: with modern CPUs and internal parallelisation, it is significantly faster on 3.5M samples
+
+The one downside is that it overfits more easily if you aren't careful. That's why the final hyperparameters use heavy regularisation (`reg_alpha=5.0`, `reg_lambda=8.0`) and shallow trees (`max_depth=5`).
+
+---
+
+## Feature engineering: where you win or lose
+
+If the final model reaches 65% accuracy, at least half the credit goes to the features. Here are the main categories.
+
+### ELO — the measure of level
+
+ELO is a rating system born for chess that updates each player's score after every match: beat someone stronger → you gain a lot, lose to someone weaker → you drop a lot.
+
+I implemented three variants:
+- **Global ELO**: updated across all surfaces
+- **Per-surface ELO**: separate for clay, hard and grass — because Nadal on clay and Federer on grass can't be compared with a single number
+- **Peak ELO**: the historical maximum reached, useful for gauging potential
+
+The K factor (how much the rating moves after a match) is weighted by tournament level: a Grand Slam is worth 1.5× a Challenger. That makes sense, because beating Djokovic at Wimbledon should count for more than beating him at a 250.
+
+The ELO difference (`elo_diff`) is by far the single most predictive feature.
+
+### Rolling win rate
+
+Win rate over the last 3, 5, 10 and 20 matches. Recent form matters. Not as much as you'd expect, but it matters.
+
+One important implementation detail: the computation has to be strictly look-ahead free. For each match I only use results that precede that match, ordered by date. It sounds obvious, but it's easy to get wrong if you use `.shift()` the wrong way on data that isn't correctly sorted.
+
+### Head-to-head
+
+The number of times the two players have already met and their mutual win rate. It's surprising how predictive this is for some pairs — there are players with a clear psychological edge over an opponent regardless of ranking.
+
+### Fatigue and momentum
+
+- **Matches in the last 7 days**: a crude indicator of physical fatigue
+- **Streak of consecutive wins/losses**: captures short-term momentum
+- **Slope of the win rate over 5 matches**: whether you're improving or declining over recent weeks
+
+### Tournament context
+
+Three things that change a lot:
+- **Surface**: clay, hard, grass — one-hot encoded
+- **Tournament prestige**: Grand Slam (4) > Masters (3) > ATP 250 (2) > Challenger (1)
+- **Round**: the final (7) weighs differently from the first round (1), not just for difficulty but for how players prepare
+
+The best-of format (3 or 5 sets) turns out to be one of the most important features. Best-of-5 statistically favours the stronger player because it reduces variance.
+
+### Interaction features
+
+Some combinations capture dynamics that individual features can't see:
+
+- `elo_surface_diff × sign(rank_diff)`: whether surface ELO and global ranking agree or contradict each other
+- `age_diff × tournament_prestige`: younger players do better at smaller tournaments, older ones hold up better at the big ones
+- `form × prestige`: recent form counts for more at Grand Slams
+- `height_diff × surface_speed`: height is more of an advantage on grass (fast) than on clay (slow)
+
+```mermaid
+graph LR
+    subgraph "Feature categories (50 total)"
+        A[Global and\nper-surface ELO]
+        B[ATP ranking\nand points]
+        C[Rolling win rate\n3-5-10-20 matches]
+        D[Head-to-head]
+        E[Momentum\nand fatigue]
+        F[Serve\nstatistics]
+        G[Tournament\ncontext]
+        H[Interactions\n7 terms]
+        I[Phase 3-4\nadvanced features]
+    end
+    
+    A & B --> J["Absolute strength\nof the player"]
+    C & D & E --> K["Form\nand dynamics"]
+    F & G & H & I --> L["Context\nand situation"]
+    
+    J & K & L --> M[XGBoost\n50 features]
+```
+
+---
+
+## Temporal cross-validation: the most important part
+
+This is the point where ML projects on sports data almost always go wrong.
+
+If I do standard k-fold, the validation fold ends up containing 2015 matches that are predicted using features built from 2019 data. It's subtle data leakage, but devastating: the metrics look excellent in CV and then collapse on real data.
+
+The fix is **temporal cross-validation with an expanding window**:
+
+```mermaid
+gantt
+    title Temporal cross-validation: 5-fold expanding window
+    dateFormat YYYY
+    axisFormat %Y
+    
+    section Fold 1
+    Train 1990-2010    :done, 1990, 2010
+    Val 2011-2012      :active, 2011, 2012
+
+    section Fold 2
+    Train 1990-2012    :done, 1990, 2012
+    Val 2013-2014      :active, 2013, 2014
+
+    section Fold 3
+    Train 1990-2014    :done, 1990, 2014
+    Val 2015-2016      :active, 2015, 2016
+
+    section Fold 4
+    Train 1990-2016    :done, 1990, 2016
+    Val 2017-2018      :active, 2017, 2018
+
+    section Fold 5
+    Train 1990-2018    :done, 1990, 2018
+    Val 2019-2022      :active, 2019, 2022
+    
+    section Holdout
+    Never seen in CV   :crit, 2023, 2024
+```
+
+The holdout set (2023-2024) is never touched during tuning. It's the definitive test.
+
+This approach has a cost: each fold has a training set of a different size, and the older folds have less data on surface-specific ELO and rolling statistics (because there are fewer historical matches for those players). The result is that variance across folds is fairly high (~1.7%), but the metrics are honest.
+
+---
+
+## Hyperparameter tuning with Optuna
+
+Optuna uses Bayesian optimisation with a TPE (Tree-structured Parzen Estimator) sampler. In practice, instead of running an exhaustive grid search or a blind random search, it builds a probabilistic model of the hyperparameter space and samples in the most promising regions.
+
+The search space:
+
+| Hyperparameter | Range |
+|---|---|
+| `n_estimators` | 800 – 2500 |
+| `max_depth` | 4 – 7 |
+| `learning_rate` | 0.01 – 0.05 (log scale) |
+| `subsample` | 0.65 – 0.90 |
+| `colsample_bytree` | 0.55 – 0.85 |
+| `reg_alpha` | 0.5 – 8.0 |
+| `reg_lambda` | 1.0 – 12.0 |
+| `min_child_weight` | 5 – 20 |
+
+The optimisation metric is ROC-AUC on the validation fold of the current trial. With 50 trials and a 30-minute timeout the results settle down reasonably well.
+
+Locally I used 10 trials (enough to see the direction), with longer runs on Colab where RAM isn't a constraint.
+
+---
+
+## Results
+
+Cross-validation (average over 5 folds):
+- **Accuracy: 68.8% ± 1.7%**
+- **ROC-AUC: 75.9% ± 2.0%**
+- Log loss: 0.580
+
+Holdout test (2023-2024, never-seen data):
+- **Accuracy: 65.6%**
+- **ROC-AUC: 72.6%**
+- Log loss: 0.609
+
+The drop between CV and holdout is ~3 percentage points on AUC. Not zero, but reasonable. Part of that gap comes from the fact that models trained up to 2022 don't know the players who emerged in 2023-2024.
+
+A few observations on the segmented results:
+
+**By surface**: the model does slightly better on grass (68.2%) than on clay (63.4%). Likely cause: on clay there are many more matches and more variation in level, while on grass natural selection has already happened (few players really specialise).
+
+**By tournament level**: oddly, better at Grand Slams (71.9%) than at Masters (64.1%). It makes sense: Grand Slams are best-of-5, which reduces variance. And in Slams there are few upsets in the early rounds — the top players show up motivated and prepared.
+
+**By round**: better in the early rounds (66.2%) than in finals (63.7%). The higher the level, the more unpredictable matches become. A semi-final between two evenly matched players is almost a coin flip.
+
+### Top 10 features by importance (SHAP)
+
+1. `elo_diff` — global ELO difference
+2. `rank_diff` — ATP ranking difference
+3. `elo_surface_diff` — surface-specific ELO difference
+4. `surface_elo_rank_interaction` — surface ELO × ranking interaction
+5. `best_of` — match format (3 or 5 sets)
+6. `rank_points_diff` — ranking points difference
+7. `tournament_prestige` — tournament level
+8. `peak_elo_diff` — peak ELO difference
+9. `age_diff` — age difference
+10. `age_prestige_interaction` — age × tournament prestige
+
+No surprise that ELO and ranking dominate. What did surprise me was where `best_of` landed (fifth) and how much the format matters to the prediction.
+
+---
+
+## Probability calibration
+
+The model doesn't just predict "A or B wins", it predicts a probability. For that probability to be useful (for example to compare it against bookmaker odds), it has to be calibrated: if the model says 70%, it should win roughly 70% of the time.
+
+I checked the calibration curve (reliability diagram) and the ECE (Expected Calibration Error) is around 8%. Not perfect, but acceptable. The main issue is a slight overestimate in the mid-range probabilities (0.55-0.65), which is classic for XGBoost because sequential boosting tends to be aggressive.
+
+The fix applied is scikit-learn's `CalibratedClassifierCV` with isotonic regression, which is more flexible than Platt scaling for non-monotonic distributions.
+
+---
+
+## What I learned
+
+**The problem is inherently hard.** Tennis has high intrinsic variance. A player can drop a set to a momentary lapse in concentration. The model doesn't see mental fatigue, undeclared physical problems, or the court conditions at 2pm versus 7pm. 65% on real data is, all things considered, a decent result.
+
+**A custom ELO is worth it.** Having a separate ELO per surface, weighted by tournament level, brought a measurable gain over generic ELO. Not huge, but consistent.
+
+**Temporal validation is non-negotiable.** The first time I tried standard k-fold I got to 72% accuracy and fooled myself. With temporal CV it dropped to 68-69% in CV and 65% on the holdout. Much more honest.
+
+**Optuna is convenient but not magic.** With 10 trials you already get 80% of the benefit. Beyond 50 trials the marginal gains on this kind of problem are minimal.
+
+**Interaction features help very little.** I expected a significant jump from adding manual interaction terms. In reality the gain was ~0.5% AUC. XGBoost partly discovers them on its own anyway.
+
+---
+
+## Future work
+
+A few things I haven't done yet:
+
+- **More recent match-play data**: serve statistics are only present for a fraction of historical matches. A model trained only on matches with complete statistics might behave differently.
+- **A separate model per surface**: a model specialised on clay alone might beat the generic one, at the cost of a smaller dataset.
+- **Player embeddings**: instead of aggregate features, a learned embedding per player could capture subtler patterns across their career.
+
+The code is on GitHub (link); the trained model is included in the repo for anyone who wants to try the predictions without redoing the training from scratch (which takes roughly 20-30 minutes).
