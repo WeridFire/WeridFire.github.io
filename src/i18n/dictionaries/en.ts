@@ -2,7 +2,7 @@ import type { Dictionary } from './it';
 
 export const en: Dictionary = {
   meta: {
-    name: 'Filippo Maretti — Engineer',
+    name: 'Filippo Maretti',
     description: 'Portfolio of Filippo Maretti, engineer.',
     blogTitle: 'Blog',
     blogDescription: 'Writing about web development, design and tools.',

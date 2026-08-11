@@ -6,7 +6,7 @@
  */
 export const it = {
   meta: {
-    name: 'Filippo Maretti — Engineer',
+    name: 'Filippo Maretti',
     description: 'Portfolio di Filippo Maretti, engineer.',
     blogTitle: 'Blog',
     blogDescription: 'Articoli su sviluppo web, design e strumenti.',

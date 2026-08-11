@@ -36,8 +36,10 @@ export async function generateMetadata({
   };
 }
 
-// Applica il tema prima del primo paint, altrimenti la pagina lampeggia in light.
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}})()`;
+// Applica il tema prima del primo paint, altrimenti la pagina lampeggia al cambio.
+// Il default è light a prescindere dalle preferenze di sistema: il dark si attiva
+// solo se il visitatore lo ha scelto esplicitamente col toggle.
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"){t="light"}document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}})()`;
 
 export default async function RootLayout({
   children,
