@@ -45,7 +45,7 @@ export default async function BlogPostPage({
       backLabel={t.blog.back}
       fallbackFrom={post.isFallback ? post.locale : undefined}
     >
-      <Mdx source={post.raw} />
+      <Mdx source={post.raw} lang={lang} />
     </ArticleLayout>
   );
 }

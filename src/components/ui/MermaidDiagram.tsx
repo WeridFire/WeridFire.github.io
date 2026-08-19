@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState, useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import mermaid from 'mermaid';
+import ZoomableFigure, { type FigureLabels } from './ZoomableFigure';
 
 const palettes = {
   light: {
@@ -36,14 +37,50 @@ const palettes = {
   },
 } as const;
 
+interface Rendered {
+  markup: string;
+  width: number;
+  height: number;
+}
+
 function currentTheme(): 'light' | 'dark' {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
-export default function MermaidDiagram({ chart }: { chart: string }) {
-  const ref = useRef<HTMLDivElement>(null);
+/**
+ * mermaid emette `width="100%"` più un `max-width` in pixel: un SVG che si allarga quanto il
+ * contenitore e non ha quindi dimensioni proprie. Toglierli e leggere il viewBox rende il
+ * diagramma misurabile e scalabile come un'immagine — requisito del viewer zoomabile.
+ *
+ * Si lavora sul solo tag di apertura invece di ri-parsare l'SVG: il markup contiene le
+ * etichette HTML dei nodi dentro `foreignObject`, che non è detto sia XML ben formato.
+ */
+function normalize(svg: string): Rendered | null {
+  const root = svg.match(/<svg[^>]*>/i);
+  if (!root || root.index === undefined) return null;
+
+  const box = root[0]
+    .match(/viewBox="([^"]+)"/i)?.[1]
+    .split(/[\s,]+/)
+    .map(Number);
+  if (!box || box.length !== 4 || !box[2] || !box[3]) return null;
+
+  // `\s` prima di width/height evita di toccare stroke-width.
+  const open = root[0]
+    .replace(/\s(?:width|height)="[^"]*"/gi, '')
+    .replace(/max-width:[^;"]*;?/gi, '');
+
+  return {
+    markup: open + svg.slice(root.index + root[0].length),
+    width: box[2],
+    height: box[3],
+  };
+}
+
+export default function MermaidDiagram({ chart, labels }: { chart: string; labels: FigureLabels }) {
   const rawId = useId().replace(/:/g, '');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [diagram, setDiagram] = useState<Rendered | null>(null);
 
   // Il diagramma è generato come SVG con colori "cotti" dentro: va rifatto a ogni cambio tema.
   useEffect(() => {
@@ -67,14 +104,7 @@ export default function MermaidDiagram({ chart }: { chart: string }) {
     });
 
     mermaid.render(`mermaid-${rawId}-${theme}`, chart).then(({ svg }) => {
-      if (cancelled || !ref.current) return;
-      ref.current.innerHTML = svg;
-      const svgEl = ref.current.querySelector('svg');
-      if (svgEl) {
-        svgEl.style.maxWidth = '100%';
-        svgEl.style.height = 'auto';
-        svgEl.removeAttribute('width');
-      }
+      if (!cancelled) setDiagram(normalize(svg));
     });
 
     return () => {
@@ -83,9 +113,24 @@ export default function MermaidDiagram({ chart }: { chart: string }) {
   }, [chart, rawId, theme]);
 
   return (
-    <div
-      ref={ref}
-      className="my-8 flex justify-center overflow-x-auto rounded-card border border-line bg-surface px-6 py-8"
-    />
+    <ZoomableFigure
+      labels={labels}
+      disabled={!diagram}
+      className="flex min-h-32 justify-center rounded-card border border-line bg-surface px-6 py-8"
+    >
+      {diagram && (
+        <span
+          // aspect-ratio dal viewBox: l'SVG riempie il contenitore, che tiene le proporzioni
+          // sia inline (largo al massimo quanto la card) sia nel viewer a schermo intero.
+          className="block [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
+          style={{
+            width: `${diagram.width}px`,
+            maxWidth: '100%',
+            aspectRatio: `${diagram.width} / ${diagram.height}`,
+          }}
+          dangerouslySetInnerHTML={{ __html: diagram.markup }}
+        />
+      )}
+    </ZoomableFigure>
   );
 }

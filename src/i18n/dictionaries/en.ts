@@ -157,6 +157,16 @@ export const en: Dictionary = {
     switchLanguage: 'Change language',
   },
 
+  figure: {
+    title: 'Chart in full screen',
+    expand: 'Open the chart full screen',
+    close: 'Close',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    reset: 'Reset zoom',
+    hint: 'Drag to pan · wheel or pinch to zoom · Esc to close',
+  },
+
   fallback: {
     notice: 'This content is not available in English yet: you are reading the {language} version.',
   },

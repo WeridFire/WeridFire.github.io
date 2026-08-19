@@ -63,7 +63,7 @@ export default async function ProjectPage({
       backLabel={t.projects.back}
       fallbackFrom={project.isFallback ? project.locale : undefined}
     >
-      <Mdx source={project.raw} />
+      <Mdx source={project.raw} lang={lang} />
     </ArticleLayout>
   );
 }

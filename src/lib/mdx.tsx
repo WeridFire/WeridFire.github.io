@@ -3,9 +3,10 @@ import rehypePrettyCode from 'rehype-pretty-code';
 import remarkGfm from 'remark-gfm';
 import { remarkMermaid } from './remarkMermaid';
 import mdxComponents from '@/mdx-components';
+import { getDictionary, type Locale } from '@/i18n';
 
 /** Unico punto di configurazione del rendering MDX, condiviso da blog e progetti. */
-export default function Mdx({ source }: { source: string }) {
+export default function Mdx({ source, lang }: { source: string; lang: Locale }) {
   return (
     <MDXRemote
       source={source}
@@ -19,7 +20,9 @@ export default function Mdx({ source }: { source: string }) {
           ],
         },
       }}
-      components={mdxComponents}
+      // `lang` è la lingua dell'interfaccia, non quella del contenuto: i comandi del viewer
+      // restano nella lingua scelta anche quando l'articolo è un fallback.
+      components={mdxComponents(getDictionary(lang).figure)}
     />
   );
 }

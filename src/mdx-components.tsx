@@ -1,9 +1,16 @@
 import type { MDXComponents } from 'mdx/types';
 import MermaidDiagram from '@/components/ui/MermaidDiagram';
+import ArticleImage from '@/components/ui/ArticleImage';
+import type { FigureLabels } from '@/components/ui/ZoomableFigure';
 
-/** Componenti disponibili dentro gli MDX; `remarkMermaid` produce <Mermaid />. */
-const mdxComponents: MDXComponents = {
-  Mermaid: MermaidDiagram,
-};
-
-export default mdxComponents;
+/**
+ * Componenti disponibili dentro gli MDX; `remarkMermaid` produce <Mermaid />.
+ * È una factory perché diagrammi e immagini condividono il viewer zoomabile, i cui
+ * comandi vanno etichettati nella lingua dell'interfaccia.
+ */
+export default function mdxComponents(figure: FigureLabels): MDXComponents {
+  return {
+    Mermaid: ({ chart }: { chart: string }) => <MermaidDiagram chart={chart} labels={figure} />,
+    img: (props) => <ArticleImage {...props} labels={figure} />,
+  };
+}

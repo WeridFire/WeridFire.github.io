@@ -162,6 +162,17 @@ export const it = {
     switchLanguage: 'Cambia lingua',
   },
 
+  /** Comandi del viewer che rende zoomabili i grafici degli articoli. */
+  figure: {
+    title: 'Grafico a schermo intero',
+    expand: 'Apri il grafico a schermo intero',
+    close: 'Chiudi',
+    zoomIn: 'Ingrandisci',
+    zoomOut: 'Riduci',
+    reset: 'Reimposta lo zoom',
+    hint: 'Trascina per spostarti · rotella o pizzico per lo zoom · Esc per chiudere',
+  },
+
   fallback: {
     notice: 'Questo contenuto non è ancora disponibile in italiano: lo stai leggendo in {language}.',
   },
