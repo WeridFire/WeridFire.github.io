@@ -41,7 +41,7 @@ export const it = {
     noProjects: 'Nessun progetto ancora.',
     profileMeta: '23 anni · Milano, Italia',
     profileBio:
-      'Co-founder e lead engineer @ SceneSnap: backend, cloud e AI per 50k+ utenti. Magistrale in AI tra Politecnico di Milano e KTH Stoccolma. Hackathon enjoyer, originario di Modigliana ma reperibile ovunque.',
+      'Founding e lead engineer @ SceneSnap: backend, cloud e AI per 50k+ utenti. Magistrale in AI tra Politecnico di Milano e KTH Stoccolma. Hackathon enjoyer, originario di Modigliana ma reperibile ovunque.',
 
     scenesnap: 'Al lavoro su',
 
@@ -100,16 +100,16 @@ export const it = {
 
   about: {
     name: 'Filippo Maretti',
-    role: 'Co-Founder & Lead Engineer · Milano, Italia',
+    role: 'Founding & Lead Engineer · Milano, Italia',
     introTitle: 'Chi sono',
     intro: [
-      'Sono co-founder e lead engineer di SceneSnap, una piattaforma educativa basata su AI con oltre 50.000 utenti. Mi occupo di backend e infrastruttura: agenti conversazionali, sistemi di raccomandazione e architetture cloud pensate per reggere decine di migliaia di utenti in contemporanea.',
+      'Sono founding e lead engineer di SceneSnap, una piattaforma educativa basata su AI con oltre 50.000 utenti. Mi occupo di backend e infrastruttura: agenti conversazionali, sistemi di raccomandazione e architetture cloud pensate per reggere decine di migliaia di utenti in contemporanea.',
       'In parallelo studio Intelligenza Artificiale in un doppio titolo magistrale tra il Politecnico di Milano e il KTH di Stoccolma, con borsa di studio “Roberto Rocca”. Prima ancora la triennale in Ingegneria Informatica al Politecnico.',
     ],
     experienceTitle: 'Esperienza',
     experience: [
       {
-        role: 'Co-Founder & Lead Engineer',
+        role: 'Founding & Lead Engineer',
         place: 'SceneSnap · Milano',
         period: 'mar 2025 → oggi',
         notes: [

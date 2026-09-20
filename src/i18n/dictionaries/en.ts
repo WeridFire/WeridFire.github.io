@@ -37,7 +37,7 @@ export const en: Dictionary = {
     noProjects: 'No projects yet.',
     profileMeta: '23 years old · Milan, Italy',
     profileBio:
-      'Co-founder and lead engineer @ SceneSnap: backend, cloud and AI for 50k+ platform users. MSc in AI between Politecnico di Milano and KTH Stockholm. Hackathon enjoyer, from Modigliana but reachable anywhere.',
+      'Founding and lead engineer @ SceneSnap: backend, cloud and AI for 50k+ platform users. MSc in AI between Politecnico di Milano and KTH Stockholm. Hackathon enjoyer, from Modigliana but reachable anywhere.',
 
     scenesnap: 'Working on',
 
@@ -95,16 +95,16 @@ export const en: Dictionary = {
 
   about: {
     name: 'Filippo Maretti',
-    role: 'Co-Founder & Lead Engineer · Milan, Italy',
+    role: 'Founding & Lead Engineer · Milan, Italy',
     introTitle: 'Who I am',
     intro: [
-      'I am co-founder and lead engineer at SceneSnap, an AI-powered education platform with more than 50,000 users. My work is backend and infrastructure: conversational agents, recommendation systems and cloud architectures built to hold tens of thousands of concurrent users.',
+      'I am founding and lead engineer at SceneSnap, an AI-powered education platform with more than 50,000 users. My work is backend and infrastructure: conversational agents, recommendation systems and cloud architectures built to hold tens of thousands of concurrent users.',
       'Alongside that I am studying Artificial Intelligence in a double-degree MSc between Politecnico di Milano and KTH Stockholm, on a “Roberto Rocca” scholarship. Before that, a BSc in Computer Engineering at Politecnico di Milano.',
     ],
     experienceTitle: 'Experience',
     experience: [
       {
-        role: 'Co-Founder & Lead Engineer',
+        role: 'Founding & Lead Engineer',
         place: 'SceneSnap · Milan',
         period: 'Mar 2025 → present',
         notes: [
