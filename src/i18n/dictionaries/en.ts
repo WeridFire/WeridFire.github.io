@@ -155,6 +155,8 @@ export const en: Dictionary = {
     toLightTheme: 'Switch to light theme',
     toDarkTheme: 'Switch to dark theme',
     switchLanguage: 'Change language',
+    openMenu: 'Open navigation menu',
+    closeMenu: 'Close navigation menu',
   },
 
   figure: {

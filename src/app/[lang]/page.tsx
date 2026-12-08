@@ -17,9 +17,9 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const lang = toLocale((await params).lang);
 
   return (
-    <main className="flex flex-col gap-24 pt-3 pb-4 sm:gap-28">
+    <main className="flex flex-col gap-16 pt-3 pb-4 sm:gap-28">
       {/* Da lg in giù le aree non contano più: l'ordine qui sotto è quello mobile.
-          A 2 colonne si accoppiano proj1/proj2, stats/clock e stack/scene. */}
+          Su telefono si accoppiano stats/clock; da sm si accoppiano anche proj1/proj2 e stack/scene. */}
       <BentoGrid>
         <HeroCard lang={lang} />
         <LatestPostCard lang={lang} />

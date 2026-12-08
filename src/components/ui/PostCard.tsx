@@ -8,9 +8,9 @@ export default function PostCard({ post, lang }: { post: Post; lang: Locale }) {
   return (
     <Link
       href={localePath(lang, `/blog/${post.slug}`)}
-      className="group card-surface card-hover flex h-full flex-col gap-3 p-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="group card-surface card-hover flex h-full min-w-0 flex-col gap-3 p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-6"
     >
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span className="eyebrow">{formatDate(post.publishDate, lang)}</span>
         <span className="text-xs text-faint">{post.readTime}</span>
       </div>
@@ -19,7 +19,7 @@ export default function PostCard({ post, lang }: { post: Post; lang: Locale }) {
 
       <p className="line-clamp-2 text-sm leading-relaxed text-muted">{post.description}</p>
 
-      <div className="mt-1 flex items-center justify-between gap-4">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           {post.tags.map((tag) => (
             <Tag key={tag}>{tag}</Tag>

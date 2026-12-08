@@ -22,7 +22,9 @@ export type BentoArea =
 interface BentoCardProps {
   /** Cella nominata di BentoGrid; attiva solo da lg in su. */
   area: BentoArea;
-  /** Span usato sotto lg, dove la griglia è a 2 colonne. */
+  /** Span usato su mobile (< sm), dove la griglia è a 2 colonne. Default 2 (tutta la larghezza). */
+  colSpan?: 1 | 2;
+  /** Span usato su tablet (sm..lg), dove la griglia è a 2 colonne. */
   smColSpan?: 1 | 2;
   /** Interno o esterno: un URL assoluto esce da next/link e apre in una nuova scheda. */
   href?: string;
@@ -46,13 +48,15 @@ const areaMap: Record<BentoArea, string> = {
   clock: 'lg:[grid-area:clock]',
 };
 
+const colSpanMap = { 1: 'col-span-1', 2: 'col-span-2' } as const;
 const smSpanMap = { 1: 'sm:col-span-1', 2: 'sm:col-span-2' } as const;
-const paddingMap = { none: 'p-0', sm: 'p-4', md: 'p-5', lg: 'p-6' } as const;
+const paddingMap = { none: 'p-0', sm: 'p-4', md: 'p-4 sm:p-5', lg: 'p-5 sm:p-6' } as const;
 
 const MotionLink = motion.create(Link);
 
 export default function BentoCard({
   area,
+  colSpan = 2,
   smColSpan = 1,
   href,
   className,
@@ -65,8 +69,9 @@ export default function BentoCard({
     'card-surface relative min-w-0 overflow-hidden',
     // Il sollevamento lo fa motion (whileHover), quindi qui si anima solo la cornice.
     'transition-[border-color,box-shadow] duration-200 ease-out',
-    areaMap[area],
+    colSpanMap[colSpan],
     smSpanMap[smColSpan],
+    areaMap[area],
     paddingMap[padding],
     href &&
       'group block cursor-pointer hover:border-line-strong hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',

@@ -160,6 +160,8 @@ export const it = {
     toLightTheme: 'Passa al tema chiaro',
     toDarkTheme: 'Passa al tema scuro',
     switchLanguage: 'Cambia lingua',
+    openMenu: 'Apri il menu di navigazione',
+    closeMenu: 'Chiudi il menu di navigazione',
   },
 
   /** Comandi del viewer che rende zoomabili i grafici degli articoli. */

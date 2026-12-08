@@ -25,7 +25,7 @@ export default function ArticleHeader({
 }: ArticleHeaderProps) {
   return (
     <header className="mb-10 flex flex-col gap-4">
-      <div className="eyebrow flex items-center gap-3">
+      <div className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1">
         <span>{formatDate(publishDate, lang, dateOptions)}</span>
         {readTime && (
           <>
@@ -35,7 +35,9 @@ export default function ArticleHeader({
         )}
       </div>
 
-      <h1 className="display text-3xl text-ink sm:text-[2.75rem]">{title}</h1>
+      <h1 className="display text-[1.75rem] leading-[1.08] text-ink sm:text-[2.75rem] sm:leading-[0.95]">
+        {title}
+      </h1>
 
       <p className="text-base leading-relaxed text-muted">{description}</p>
 

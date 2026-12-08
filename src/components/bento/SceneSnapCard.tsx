@@ -14,7 +14,7 @@ function ScenesnapWordmark({ label }: { label: string }) {
     <span
       role="img"
       aria-label={label}
-      className="block aspect-130/29 w-full max-w-72 bg-ink"
+      className="block aspect-130/29 w-full max-w-52 bg-ink sm:max-w-72"
       style={{
         maskImage: 'url(/scenesnap.svg)',
         WebkitMaskImage: 'url(/scenesnap.svg)',
@@ -48,7 +48,7 @@ export default function SceneSnapCard({ lang }: { lang: Locale }) {
         </div>
 
         {/* Il logotipo da solo: scrive già il nome, e l'eyebrow dà il contesto. */}
-        <div className="flex flex-1 items-center justify-center">
+        <div className="flex min-h-16 flex-1 items-center justify-center sm:min-h-0">
           <ScenesnapWordmark label={name} />
         </div>
       </div>

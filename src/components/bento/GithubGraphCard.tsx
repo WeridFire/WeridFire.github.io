@@ -154,10 +154,10 @@ export default function GithubGraphCard({ lang }: { lang: Locale }) {
   return (
     <BentoCard area="gh" smColSpan={2}>
       <div className="flex h-full flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <Eyebrow>{t.bento.github.label}</Eyebrow>
           {state.status === 'ready' && (
-            <span className="shrink-0 font-mono text-xs text-faint">
+            <span className="font-mono text-xs text-faint">
               {fill(t.bento.github.total, { n: state.total })}
             </span>
           )}

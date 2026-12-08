@@ -116,13 +116,13 @@ export default function MermaidDiagram({ chart, labels }: { chart: string; label
     <ZoomableFigure
       labels={labels}
       disabled={!diagram}
-      className="flex min-h-32 justify-center rounded-card border border-line bg-surface px-6 py-8"
+      className="flex min-h-32 justify-center rounded-card border border-line bg-surface px-4 py-6 sm:px-6 sm:py-8"
     >
       {diagram && (
         <span
           // aspect-ratio dal viewBox: l'SVG riempie il contenitore, che tiene le proporzioni
           // sia inline (largo al massimo quanto la card) sia nel viewer a schermo intero.
-          className="block [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
+          className="block min-w-0 max-w-full [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
           style={{
             width: `${diagram.width}px`,
             maxWidth: '100%',

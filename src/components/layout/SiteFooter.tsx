@@ -5,8 +5,8 @@ export default function SiteFooter({ lang }: { lang: Locale }) {
   const t = getDictionary(lang);
 
   return (
-    <footer className="mt-24 border-t border-line">
-      <div className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <footer className="mt-16 border-t border-line sm:mt-24">
+      <div className="mx-auto flex w-full max-w-page flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-10">
         <p className="text-sm text-faint">
           {fill(t.footer.copyright, { year: new Date().getFullYear() })}
         </p>

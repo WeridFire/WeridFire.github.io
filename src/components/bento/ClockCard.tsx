@@ -51,12 +51,12 @@ export default function ClockCard({ lang }: { lang: Locale }) {
   }, []);
 
   return (
-    <BentoCard area="clock">
+    <BentoCard area="clock" colSpan={1}>
       <div className="flex h-full flex-col gap-3">
         <Eyebrow>{t.bento.clock.label}</Eyebrow>
 
         <div className="flex flex-1 flex-col justify-center gap-1">
-          <p className="font-mono text-3xl font-semibold tracking-tight text-ink tabular-nums">
+          <p className="font-mono text-2xl font-semibold tracking-tight text-ink tabular-nums sm:text-3xl">
             {time.hours}
             <span className="animate-pulse text-faint motion-reduce:animate-none">:</span>
             {time.minutes}

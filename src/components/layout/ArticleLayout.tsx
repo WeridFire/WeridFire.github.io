@@ -50,7 +50,7 @@ export default function ArticleLayout({
       />
       <hr className="mb-10 border-line" />
       {fallbackFrom && <FallbackNotice lang={lang} from={fallbackFrom} />}
-      <article lang={fallbackFrom ?? lang} className="prose prose-neutral max-w-none">
+      <article lang={fallbackFrom ?? lang} className="prose prose-neutral min-w-0 max-w-none">
         {children}
       </article>
     </PageContainer>

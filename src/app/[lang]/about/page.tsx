@@ -29,9 +29,9 @@ interface EntryProps {
 
 function Entry({ role, place, period, notes, stack }: EntryProps) {
   return (
-    <div className="flex flex-col gap-2 border-l border-line pl-5">
+    <div className="flex flex-col gap-2 border-l border-line pl-4 sm:pl-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-semibold text-ink">{role}</p>
           <p className="text-sm text-muted">{place}</p>
         </div>
@@ -67,10 +67,10 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   return (
     <PageContainer>
       <div className="flex flex-col gap-12">
-        <div className="flex items-start gap-6">
+        <div className="flex items-start gap-4 sm:gap-6">
           <Avatar src="/profilepic.jpg" alt={t.about.name} size="lg" />
-          <div className="flex flex-col gap-1 pt-2">
-            <h1 className="display text-3xl text-ink">{t.about.name}</h1>
+          <div className="flex min-w-0 flex-col gap-1 pt-1 sm:pt-2">
+            <h1 className="display text-2xl text-ink sm:text-3xl">{t.about.name}</h1>
             <p className="text-sm text-muted">{t.about.role}</p>
           </div>
         </div>

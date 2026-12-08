@@ -9,8 +9,8 @@ interface SectionHeaderProps {
 
 export default function SectionHeader({ eyebrow, title, href, linkLabel }: SectionHeaderProps) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
-      <div className="flex flex-col gap-2">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+      <div className="flex min-w-0 flex-col gap-2">
         <p className="eyebrow">{eyebrow}</p>
         <h2 className="display text-2xl text-ink sm:text-3xl">{title}</h2>
       </div>

@@ -40,7 +40,7 @@ export default function BentoGrid({ children, className }: BentoGridProps) {
       animate="show"
       style={{ ['--bento-areas' as string]: AREAS }}
       className={cn(
-        'mx-auto grid w-full max-w-page grid-cols-1 gap-3 px-4 sm:grid-cols-2 sm:px-6',
+        'mx-auto grid w-full max-w-page grid-cols-2 gap-3 px-4 sm:px-6',
         // --bento-h (global.css) chiude la griglia esattamente a fondo schermo mantenendo il 3:2
         // con max-w-page, che scala insieme. min-h e non h: se il contenuto supera l'altezza
         // calcolata la griglia cresce invece di tagliare testo e bottoni.

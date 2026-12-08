@@ -29,7 +29,7 @@ export default function LatestPostCard({ lang }: { lang: Locale }) {
           <p className="line-clamp-2 text-sm leading-relaxed text-muted">{latest.description}</p>
         </div>
 
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
             {latest.tags.slice(0, 2).map((tag) => (
               <Tag key={tag}>{tag}</Tag>

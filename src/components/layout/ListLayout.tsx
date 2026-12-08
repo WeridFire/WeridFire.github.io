@@ -12,7 +12,7 @@ export default function ListLayout({ title, countLabel, intro, children }: ListL
   return (
     <PageContainer>
       <div className="mb-10 flex flex-col gap-2">
-        <h1 className="display text-4xl text-ink">{title}</h1>
+        <h1 className="display text-3xl text-ink sm:text-4xl">{title}</h1>
         <p className="eyebrow">{countLabel}</p>
         {intro && <p className="mt-2 text-sm leading-relaxed text-muted">{intro}</p>}
       </div>
